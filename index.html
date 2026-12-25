@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ne">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141a27"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="को हो? नेपाली इम्पोस्टर पार्टी खेल — एकै फोनबाट वा अनलाइन साथीहरूसँग खेल्नुहोस्।">
+<title>को हो? — नेपाली इम्पोस्टर</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="app-shell">
+<header class="topbar">
+<button class="brand" id="brand" aria-label="मुख्य पृष्ठ">
+<span class="brandmark"><i></i><i></i><b>?</b></span><span><strong>को हो<span class="accent">?</span></strong><small>नेपाली इम्पोस्टर</small></span></button>
+<button class="icon-btn" id="helpBtn" aria-label="कसरी खेल्ने">?</button>
+</header>
+<main id="app" aria-live="polite"></main>
+<footer><span>को हो?</span> · <span>साथीहरूसँग हाँस्नुहोस्, सोच्नुहोस्, पत्ता लगाउनुहोस्।</span></footer>
+</div>
+<dialog id="help"><div class="modal-head"><h2>कसरी खेल्ने?</h2><button class="icon-btn" data-close>✕</button></div>
+<ol class="how-list"><li><span>१</span><div><b>गोप्य शब्द हेर्नुहोस्</b><p>एक वा दुई जना इम्पोस्टर हुन्छन्। अरू सबैलाई एउटै शब्द दिइन्छ।</p></div></li><li><span>२</span><div><b>पालैपालो सङ्केत दिनुहोस्</b><p>शब्द नभनी त्यससँग सम्बन्धित सङ्केत दिनुहोस्। इम्पोस्टरले अनुमान गरेर आफूलाई लुकाउँछ।</p></div></li><li><span>३</span><div><b>इम्पोस्टर छान्नुहोस्</b><p>छलफलपछि सबैले एक जना शङ्कास्पद खेलाडीलाई मत दिनुहोस्। बढी मत पाउने आवश्यक सङ्ख्याका खेलाडी इम्पोस्टर नै भए समूह जित्छ। बराबरी भए इम्पोस्टर जित्छ।</p></div></li></ol>
+<button class="btn primary wide" data-close>बुझेँ!</button></dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="./app.js"></script>
+</body></html>

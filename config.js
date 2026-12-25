@@ -1,0 +1,2 @@
+export const API_URL = 'https://qmhqvqqysgdjjyvmlfxe.supabase.co/functions/v1/imposter-game';
+export const PUBLIC_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtaHF2cXF5c2dkamp5dm1sZnhlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNDUwMTcsImV4cCI6MjExMzcyMTAxN30.fDikKy8Bzfwd7A11KPOlRZmRX9pyBUZYnap7JNsi7e0';
