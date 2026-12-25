@@ -22,10 +22,10 @@ Deno.serve(async req=>{
   if(req.method!=='POST')return reply({error:'POST only'},405);
   try{
     const text=await req.text();
-    if(text.length>10000)return reply({error:'अनुरोध धेरै लामो भयो।'},413);
+    if(text.length>10000)return reply({error:'Request dherai lamo bhayo.'},413);
     const b=JSON.parse(text);
     if(b.action==='health')return reply({ok:true});
-    if(typeof b.token!=='string'||!/^[0-9a-f]{64}$/i.test(b.token))return reply({error:'अमान्य खेलाडी सत्र।'},400);
+    if(typeof b.token!=='string'||!/^[0-9a-f]{64}$/i.test(b.token))return reply({error:'Kheladi session valid chhaina.'},400);
     const hash=await digest(b.token);
     if(b.action==='create'){
       const room=newRoom(player(b.name,hash),b.settings);
@@ -41,10 +41,10 @@ Deno.serve(async req=>{
       throw new Error('code');
     }
     const code=String(b.code||'').trim().toUpperCase();
-    if(!/^[A-Z2-9]{6}$/.test(code))return reply({error:'६ अक्षरको कोड राख्नुहोस्।'},400);
+    if(!/^[A-Z2-9]{6}$/.test(code))return reply({error:'6 akshar ko code rakhnuhos.'},400);
     for(let attempt=0;attempt<5;attempt++){
       const rows=await db('?code=eq.'+code+'&expires_at=gt.'+encodeURIComponent(new Date().toISOString())+'&select=code,state,revision');
-      const row=rows[0];if(!row)return reply({error:'कोठा भेटिएन वा समय सकियो।'},404);
+      const row=rows[0];if(!row)return reply({error:'Room bhetiyena wa samaya sakiyo.'},404);
       const room=row.state;
       const modified=apply(room,hash,b.action,b,Date.now());
       if(!modified)return reply(view(room,hash,code,row.revision));
@@ -56,6 +56,6 @@ Deno.serve(async req=>{
       const updated=await db('?code=eq.'+code+'&revision=eq.'+row.revision,'PATCH',{state:room,revision:rev});
       if(updated.length)return reply(b.action==='leave'?{left:true}:view(room,hash,code,rev));
     }
-    return reply({error:'धेरै अनुरोध आए। फेरि प्रयास गर्नुहोस्।'},409);
-  }catch(e){if(e instanceof GameError)return reply({error:e.message},e.status);if(e instanceof SyntaxError)return reply({error:'अमान्य अनुरोध।'},400);console.error('game error',String(e));return reply({error:'सर्भरमा समस्या भयो। फेरि प्रयास गर्नुहोस्।'},500);}
+    return reply({error:'Dherai request aayo. Feri prayas garnuhos.'},409);
+  }catch(e){if(e instanceof GameError)return reply({error:e.message},e.status);if(e instanceof SyntaxError)return reply({error:'Request valid chhaina.'},400);console.error('game error',String(e));return reply({error:'Server ma samasya bhayo. Feri prayas garnuhos.'},500);}
 });

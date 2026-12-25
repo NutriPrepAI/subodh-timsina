@@ -1,4 +1,4 @@
-# को हो? — नेपाली इम्पोस्टर
+# Ko ho? — Nepali Imposter
 
 An original Nepali-language, mobile-first party game. Play offline on one phone or create a private online room and share its six-character code.
 

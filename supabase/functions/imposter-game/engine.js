@@ -8,7 +8,7 @@ export function settings(input={}) {
 }
 export function player(name, tokenHash) {
   name=String(name||'').trim();
-  if(!name||[...name].length>24||/[\p{Cc}\p{Cf}]/u.test(name))fail('१ देखि २४ अक्षरसम्मको नाम राख्नुहोस्।');
+  if(!name||[...name].length>24||/[\p{Cc}\p{Cf}]/u.test(name))fail('1 dekhi 24 akshar samma ko naam rakhnuhos.');
   return {id:crypto.randomUUID(),name,tokenHash,score:0,ready:false,vote:null};
 }
 export function newRoom(host, input) {
@@ -16,8 +16,8 @@ export function newRoom(host, input) {
 }
 export function member(room, hash) { return room.players.find(p=>p.tokenHash===hash); }
 function begin(room) {
-  if(room.players.length<3)fail('कम्तीमा ३ जना खेलाडी चाहिन्छ।');
-  if(room.settings.imposters===2&&room.players.length<6)fail('२ इम्पोस्टरका लागि कम्तीमा ६ जना चाहिन्छ।');
+  if(room.players.length<3)fail('Kamtima 3 jana kheladi chahinchha.');
+  if(room.settings.imposters===2&&room.players.length<6)fail('2 Imposter ko lagi kamtima 6 jana chahinchha.');
   const chosen=pickWord(room.settings.category,room.word);
   room.word=chosen.word;room.category=chosen.category;room.round++;
   room.imposters=shuffle(room.players.map(p=>p.id)).slice(0,room.settings.imposters);
@@ -43,33 +43,33 @@ export function apply(room, hash, action, body={}, now=Date.now()) {
   let p=member(room,hash);
   if(action==='join'){
     if(p)return false;
-    if(room.phase!=='lobby')fail('खेल सुरु भइसकेको छ।');
-    if(room.players.length>=MAX_PLAYERS)fail('कोठा भरिएको छ।');
+    if(room.phase!=='lobby')fail('Khel suru bhaisakeko chha.');
+    if(room.players.length>=MAX_PLAYERS)fail('Room bharieko chha.');
     let entrant=player(body.name,hash);
-    if(room.players.some(q=>q.name.toLocaleLowerCase()===entrant.name.toLocaleLowerCase()))fail('यो नाम प्रयोग भइसकेको छ।');
+    if(room.players.some(q=>q.name.toLocaleLowerCase()===entrant.name.toLocaleLowerCase()))fail('Yo naam prayog bhaisakeko chha.');
     room.players.push(entrant);return true;
   }
-  if(!p)fail('खेलाडी भेटिएन। कोठामा फेरि जोडिनुहोस्।',403);
+  if(!p)fail('Kheladi bhetiyena. Room ma feri join garnuhos.',403);
   const isHost=room.host===p.id;
   const clockChanged=advanceClock(room,now);
   if(action==='state')return clockChanged;
   if(action==='leave'){
-    if(room.phase!=='lobby'&&room.phase!=='result')fail('खेल सकिएपछि मात्र कोठा छोड्नुहोस्।');
+    if(room.phase!=='lobby'&&room.phase!=='result')fail('Khel sakiepachi matra room chhodnuhos.');
     room.players=room.players.filter(x=>x.id!==p.id);
     if(isHost)room.host=room.players[0]?.id||null;
     return true;
   }
   if(action==='settings'){
-    if(!isHost||room.phase!=='lobby')fail('यो सेटिङ होस्टले मात्र बदल्न सक्छ।',403);
+    if(!isHost||room.phase!=='lobby')fail('Yo settings Host le matra badalna sakchha.',403);
     room.settings=settings(body);return true;
   }
   if(action==='start'||action==='next'){
-    if(!isHost)fail('होस्टले मात्र खेल सुरु गर्न सक्छ।',403);
-    if((action==='start'&&room.phase!=='lobby')||(action==='next'&&room.phase!=='result'))fail('अहिले यो गर्न मिल्दैन।');
+    if(!isHost)fail('Host le matra khel suru garna sakchha.',403);
+    if((action==='start'&&room.phase!=='lobby')||(action==='next'&&room.phase!=='result'))fail('Ahile yo garna mildaina.');
     begin(room);return true;
   }
   if(action==='lobby'){
-    if(!isHost||room.phase!=='result')fail('यो काम होस्टले मात्र गर्न सक्छ।',403);
+    if(!isHost||room.phase!=='result')fail('Yo kaam Host le matra garna sakchha.',403);
     room.phase='lobby';room.result=null;room.word=null;room.category=null;room.imposters=[];room.endsAt=null;
     room.players.forEach(x=>{x.ready=false;x.vote=null});return true;
   }
@@ -82,28 +82,28 @@ export function apply(room, hash, action, body={}, now=Date.now()) {
   }
   if(action==='voteNow'){
     if(isHost&&clockChanged)return true;
-    if(!isHost||room.phase!=='discuss')fail('होस्टले मात्र मतदान सुरु गर्न सक्छ।',403);
+    if(!isHost||room.phase!=='discuss')fail('Host le matra voting suru garna sakchha.',403);
     room.phase='vote';room.endsAt=null;return true;
   }
   if(action==='vote'){
-    if(room.phase!=='vote')fail('अहिले मतदान गर्न मिल्दैन।');
+    if(room.phase!=='vote')fail('Ahile voting garna mildaina.');
     const target=String(body.target||'');
-    if(target===p.id||!room.players.some(x=>x.id===target))fail('अर्को खेलाडी छान्नुहोस्।');
+    if(target===p.id||!room.players.some(x=>x.id===target))fail('Arko kheladi chhannuhos.');
     if(p.vote)return clockChanged;
     p.vote=target;
     if(room.players.every(x=>x.vote))tally(room);
     return true;
   }
   if(action==='cancel'){
-    if(!isHost||!['reveal','discuss','vote'].includes(room.phase))fail('होस्टले मात्र यो राउन्ड रोक्न सक्छ।',403);
+    if(!isHost||!['reveal','discuss','vote'].includes(room.phase))fail('Host le matra yo round rokna sakchha.',403);
     room.phase='lobby';room.word=null;room.category=null;room.imposters=[];room.endsAt=null;room.result=null;
     room.players.forEach(x=>{x.ready=false;x.vote=null});return true;
   }
-  fail('यो कार्य मान्य छैन।');
+  fail('Yo kaam garna mildaina.');
 }
 export function view(room, hash, code, revision) {
   let p=member(room,hash);
-  if(!p)fail('खेलाडी भेटिएन।',403);
+  if(!p)fail('Kheladi bhetiyena.',403);
   const playing=['reveal','discuss','vote'].includes(room.phase);
   const result=room.phase==='result';
   return {

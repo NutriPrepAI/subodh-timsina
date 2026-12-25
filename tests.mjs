@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import {newRoom,player,apply,view,advanceClock} from './supabase/functions/imposter-game/engine.js';
 import {categories,pickWord} from './words.js';
 function room(n=4,imposters=1){
- let r=newRoom(player('खेलाडी १','token0'),{imposters,duration:60,category:'food'});
- for(let i=1;i<n;i++)apply(r,'token'+i,'join',{name:'खेलाडी '+(i+1)});
+ let r=newRoom(player('Kheladi 1','token0'),{imposters,duration:60,category:'food'});
+ for(let i=1;i<n;i++)apply(r,'token'+i,'join',{name:'Kheladi '+(i+1)});
  return r;
 }
 test('minimum players and host authorization',()=>{
- const r=room(2);assert.throws(()=>apply(r,'token0','start'),/कम्तीमा/);
- assert.throws(()=>apply(r,'token1','start'),/होस्ट/);
- assert.throws(()=>apply(r,'unknown','state'),/खेलाडी/);
+ const r=room(2);assert.throws(()=>apply(r,'token0','start'),/Kamtima/);
+ assert.throws(()=>apply(r,'token1','start'),/Host/);
+ assert.throws(()=>apply(r,'unknown','state'),/Kheladi/);
 });
 test('only own role or word is visible; readiness and timer',()=>{
  const r=room();apply(r,'token0','start');assert.equal(r.imposters.length,1);
@@ -53,3 +53,12 @@ test('two impostors need six players and are distinct',()=>{
  const r=room(6,2);apply(r,'token0','start');assert.equal(new Set(r.imposters).size,2);
 });
 test('all categories have useful word lists',()=>{assert.ok(Object.values(categories).reduce((sum,c)=>sum+c.words.length,0)>=250);for(const key of Object.keys(categories))assert.ok(categories[key].words.includes(pickWord(key).word))});
+test('all secret words and category labels use Roman Nepali consistently', async()=>{
+ const {categories:serverCategories}=await import('./supabase/functions/imposter-game/words.js');
+ assert.deepEqual(serverCategories,categories);
+ for(const c of Object.values(categories)){
+  assert.match(c.name,/^[A-Za-z ]+$/);
+  for(const word of c.words)assert.match(word,/^[A-Za-z0-9 '-]+$/);
+ }
+ const r=room();apply(r,'token0','start');assert.match(r.word,/^[A-Za-z0-9 '-]+$/);
+});
